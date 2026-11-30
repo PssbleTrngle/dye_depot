@@ -44,10 +44,10 @@ public class DyeDepotDatagen {
         generator.addProvider(client, new DDItemModels(output, lookup, fileHelper));
         generator.addProvider(client, new DDLang(output, lookup));
 
-        var supplementariesPack = generator.getBuiltinDatapack(client, "dye_override");
-        var supplementariesOutput = new PackOutput(output.getOutputFolder().resolve("resourcepacks/dye_override"));
-        supplementariesPack.addProvider($ -> new DDPackMetadata(supplementariesOutput, Component.literal("Slight dye adjustments").withStyle(ChatFormatting.GRAY)));
-        supplementariesPack.addProvider($ -> new DDLangOverrides(supplementariesOutput, lookup));
+        var builtinPack = generator.getBuiltinDatapack(client, "dye_override");
+        var builtinPackOutput = new PackOutput(output.getOutputFolder().resolve("resourcepacks/dye_override"));
+        builtinPack.addProvider($ -> new DDPackMetadata(builtinPackOutput, Component.literal("Slight dye adjustments").withStyle(ChatFormatting.GRAY)));
+        builtinPack.addProvider($ -> new DDLangOverrides(builtinPackOutput, lookup));
     }
 
 }
