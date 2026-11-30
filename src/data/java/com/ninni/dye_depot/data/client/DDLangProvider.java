@@ -1,7 +1,6 @@
 package com.ninni.dye_depot.data.client;
 
 import com.ninni.dye_depot.DyeDepot;
-import com.ninni.dye_depot.data.ModCompat;
 import com.ninni.dye_depot.registry.DDBlocks;
 import com.ninni.dye_depot.registry.DDItems;
 import com.ninni.dye_depot.registry.DyedHolders;
@@ -110,12 +109,6 @@ public abstract class DDLangProvider extends LanguageProvider implements Transla
         dyed(builder, filterAndMerge(DDBlocks.WOOL, blockLookup), "Wool");
         dyed(builder, filter(DDBlocks.DYE_BASKETS), "Dye Basket");
 
-        dyed(builder, supplementariesHolders(blockLookup, "present"), "Present");
-        dyed(builder, supplementariesHolders(blockLookup, "trapped_present"), "Trapped Present");
-        dyed(builder, supplementariesHolders(blockLookup, "flag"), "Flag");
-        dyed(builder, supplementariesHolders(blockLookup, "candle_holder"), "Candle Holder");
-        dyed(builder, supplementariesSquaredHolders(blockLookup, "gold_candle_holder"), it -> "Gold " + it + " Candle Holder");
-
         translateAdditional(builder);
     }
 
@@ -125,14 +118,6 @@ public abstract class DDLangProvider extends LanguageProvider implements Transla
     protected abstract Stream<DyeColor> colors(String group);
 
     protected abstract String translate(DyeColor dye);
-
-    private <R> DyedHolders<R, R> supplementariesHolders(HolderLookup.RegistryLookup<R> registry, String name) {
-        return ModCompat.supplementariesHolders(registry, name, colors(name));
-    }
-
-    private <R> DyedHolders<R, R> supplementariesSquaredHolders(HolderLookup.RegistryLookup<R> registry, String name) {
-        return ModCompat.supplementariesSquaredHolders(registry, name, colors(name));
-    }
 
     private <T extends R, R> DyedHolders<T, R> filterAndMerge(DyedHolders<T, R> dyed, HolderLookup.RegistryLookup<R> registry) {
         return filter(dyed.mergeVanilla(registry));

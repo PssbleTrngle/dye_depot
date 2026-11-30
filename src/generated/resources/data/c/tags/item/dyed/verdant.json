@@ -51,26 +51,6 @@
     {
       "id": "dye_depot:verdant_dye_basket",
       "required": false
-    },
-    {
-      "id": "supplementaries:candle_holder_verdant",
-      "required": false
-    },
-    {
-      "id": "suppsquared:gold_candle_holder_verdant",
-      "required": false
-    },
-    {
-      "id": "supplementaries:flag_verdant",
-      "required": false
-    },
-    {
-      "id": "supplementaries:present_verdant",
-      "required": false
-    },
-    {
-      "id": "supplementaries:trapped_present_verdant",
-      "required": false
     }
   ]
 }

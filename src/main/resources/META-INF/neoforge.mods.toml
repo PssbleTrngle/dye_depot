@@ -26,20 +26,6 @@ versionRange = "${minecraft_version_range}"
 ordering = "AFTER"
 side = "BOTH"
 
-[[dependencies.${mod_id}]]
-modId = "supplementaries"
-type = "optional"
-versionRange = "*"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies.${mod_id}]]
-modId = "suppsquared"
-type = "optional"
-versionRange = "*"
-ordering = "AFTER"
-side = "BOTH"
-
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 

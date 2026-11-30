@@ -59,26 +59,6 @@
     {
       "id": "dye_depot:mint_dye_basket",
       "required": false
-    },
-    {
-      "id": "supplementaries:candle_holder_mint",
-      "required": false
-    },
-    {
-      "id": "suppsquared:gold_candle_holder_mint",
-      "required": false
-    },
-    {
-      "id": "supplementaries:flag_mint",
-      "required": false
-    },
-    {
-      "id": "supplementaries:present_mint",
-      "required": false
-    },
-    {
-      "id": "supplementaries:trapped_present_mint",
-      "required": false
     }
   ]
 }

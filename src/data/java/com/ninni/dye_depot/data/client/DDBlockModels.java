@@ -3,14 +3,9 @@ package com.ninni.dye_depot.data.client;
 import static net.minecraft.resources.ResourceLocation.withDefaultNamespace;
 
 import com.ninni.dye_depot.DyeDepot;
-import com.ninni.dye_depot.data.ModCompat;
 import com.ninni.dye_depot.registry.DDBlocks;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import net.mehvahdjukaar.supplementaries.common.block.blocks.PresentBlock;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
@@ -23,18 +18,12 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class DDBlockModels extends BlockStateProvider {
 
-    private final CompletableFuture<HolderLookup.Provider> lookup;
-
-    public DDBlockModels(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, ExistingFileHelper fileHelper) {
+    public DDBlockModels(PackOutput output, ExistingFileHelper fileHelper) {
         super(output, DyeDepot.MOD_ID, fileHelper);
-        this.lookup = lookup;
     }
 
     @Override
     protected void registerStatesAndModels() {
-        var lookup = this.lookup.join();
-        var blockLookup = lookup.lookupOrThrow(Registries.BLOCK);
-
         DDBlocks.WOOL.values().forEach(this::simpleBlock);
         DDBlocks.CARPETS.forEach(this::carpet);
         DDBlocks.TERRACOTTA.values().forEach(this::simpleBlock);
@@ -47,12 +36,6 @@ public class DDBlockModels extends BlockStateProvider {
         DDBlocks.BANNERS.forEachWith(DDBlocks.WALL_BANNERS, this::banners);
         DDBlocks.BEDS.forEachWith(DDBlocks.WOOL, this::bed);
         DDBlocks.DYE_BASKETS.holders().forEach(this::basket);
-
-        ModCompat.supplementariesHolders(blockLookup, "flag").holders().forEach(this::flag);
-        ModCompat.supplementariesHolders(blockLookup, "present").forEach(this::present);
-        ModCompat.supplementariesHolders(blockLookup, "trapped_present").forEach(this::present);
-        ModCompat.supplementariesHolders(blockLookup, "candle_holder").forEach(this::candleHolder);
-        ModCompat.supplementariesSquaredHolders(blockLookup, "gold_candle_holder").forEach(this::candleHolder);
     }
 
     @Override
@@ -155,62 +138,6 @@ public class DDBlockModels extends BlockStateProvider {
         );
         horizontalBlock(block.value(), model);
         simpleBlockItem(block.value(), model);
-    }
-
-    private void candleHolder(DyeColor color, Holder<? extends Block> block) {
-        getVariantBuilder(block.value()).forAllStatesExcept(state -> {
-            var lit = state.getValue(BlockStateProperties.LIT);
-            var candles = state.getValue(BlockStateProperties.CANDLES);
-            var facing = state.getValue(HorizontalDirectionalBlock.FACING);
-            var face = state.getValue(BlockStateProperties.ATTACH_FACE);
-
-            var suffix = face.getSerializedName() + "_" + candles;
-            var litSuffix = lit ? "_lit" : "";
-            var namespace = key(block).getNamespace();
-            var parent = ResourceLocation.fromNamespaceAndPath(namespace, "block/candle_holders/" + suffix);
-            var model = models()
-                .withExistingParent(namespace + ":block/candle_holders/" + color + "_" + suffix + litSuffix, parent)
-                .texture("all", blockTexture(DDBlocks.CANDLES.getOrNull(color)) + litSuffix);
-
-            return ConfiguredModel.builder()
-                .modelFile(model)
-                .rotationY((int) facing.toYRot() + 180)
-                .build();
-        }, BlockStateProperties.WATERLOGGED);
-
-        basicItem(block, key(block).withPath("item/candle_holders/" + color));
-    }
-
-    private void flag(Holder<? extends Block> block) {
-        simpleBlock(block.value(), models().getExistingFile(ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, "block/flag")));
-        itemModels()
-            .withExistingParent(key(block).toString(), ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, "item/flag_black"));
-    }
-
-    private void present(DyeColor color, Holder<? extends Block> block) {
-        var type = name(block).replace("_" + color, "");
-
-        getVariantBuilder(block.value()).forAllStatesExcept(state -> {
-            var packed = state.getValue(PresentBlock.PACKED);
-
-            var suffix = packed ? "_closed" : "_opened";
-
-            var parent = ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, "block/present" + suffix + "_template");
-            var sideTexture = ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, "block/" + type + "s/side_" + color);
-            var model = models().withExistingParent(ModCompat.SUPPLEMENTARIES + ":block/" + type + "s/" + color + suffix, parent)
-                .texture("bottom", ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, "block/presents/bottom_" + color))
-                .texture("top", ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, "block/presents/top_" + color))
-                .texture("side", sideTexture)
-                .texture("particle", sideTexture);
-
-            return ConfiguredModel.builder()
-                .modelFile(model)
-                .build();
-        }, BlockStateProperties.WATERLOGGED);
-
-
-        itemModels()
-            .withExistingParent(key(block).toString(), ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, "block/" + type + "s/" + color + "_closed"));
     }
 
     private ResourceLocation key(Holder<? extends Block> block) {

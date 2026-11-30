@@ -1,7 +1,6 @@
 package com.ninni.dye_depot.data.server;
 
 import com.ninni.dye_depot.DyeDepot;
-import com.ninni.dye_depot.data.ModCompat;
 import com.ninni.dye_depot.registry.DDBlocks;
 import com.ninni.dye_depot.registry.DDItems;
 import com.ninni.dye_depot.registry.DDTags;
@@ -24,18 +23,12 @@ import net.minecraft.world.level.block.Block;
 
 public class DDItemTags extends ItemTagsProvider {
 
-    private final CompletableFuture<HolderLookup.Provider> lookup;
-
     public DDItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, CompletableFuture<TagsProvider.TagLookup<Block>> blockTags) {
         super(output, lookup, blockTags, DyeDepot.MOD_ID, null);
-        this.lookup = lookup;
     }
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        var lookup = this.lookup.join();
-        var itemLookup = lookup.lookupOrThrow(Registries.ITEM);
-
         groupDyedTag("dyed");
         groupDyedTag("dyes");
 
@@ -54,12 +47,6 @@ public class DDItemTags extends ItemTagsProvider {
         tagDyed(DDBlocks.STAINED_GLASS, loaderTag("glass_blocks"));
         tagDyed(DDBlocks.STAINED_GLASS_PANES, loaderTag("glass_panes"));
         tagDyed(DDBlocks.DYE_BASKETS, ModTags.SOAP_BLACKLIST_ITEM);
-
-        tagDyed(ModCompat.supplementariesHolders(itemLookup, "candle_holder"), supplementariesTag("candle_holders"));
-        tagDyed(ModCompat.supplementariesSquaredHolders(itemLookup, "gold_candle_holder"), supplementariesTag("candle_holders"), ItemTags.PIGLIN_LOVED);
-        tagDyed(ModCompat.supplementariesHolders(itemLookup, "flag"), supplementariesTag("flags"));
-        tagDyed(ModCompat.supplementariesHolders(itemLookup, "present"), supplementariesTag("presents"));
-        tagDyed(ModCompat.supplementariesHolders(itemLookup, "trapped_present"), supplementariesTag("trapped_presents"));
 
         tag(DDTags.SMELTS_INTO_CORAL_DYE).add(
                 Items.TUBE_CORAL,
@@ -112,10 +99,6 @@ public class DDItemTags extends ItemTagsProvider {
 
     private TagKey<Item> loaderTag(String path) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
-    }
-
-    private TagKey<Item> supplementariesTag(String path) {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, path));
     }
 
 }

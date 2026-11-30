@@ -1,9 +1,6 @@
 package com.ninni.dye_depot.data.server;
 
-import static com.ninni.dye_depot.data.ModCompat.withSupplementariesFlag;
-
 import com.ninni.dye_depot.DyeDepot;
-import com.ninni.dye_depot.data.ModCompat;
 import com.ninni.dye_depot.registry.DDBlocks;
 import com.ninni.dye_depot.registry.DDDyes;
 import com.ninni.dye_depot.registry.DDItems;
@@ -16,9 +13,6 @@ import java.util.HashSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
-import net.mehvahdjukaar.supplementaries.reg.ModRegistry;
-import net.mehvahdjukaar.suppsquared.SuppSquared;
-import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -33,7 +27,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
@@ -179,54 +172,6 @@ public class DDRecipes extends RecipeProvider {
         disable(output, ResourceLocation.withDefaultNamespace("pink_dye_from_red_white_dye"));
         disable(output, ResourceLocation.withDefaultNamespace("purple_dye"));
         disable(output, ResourceLocation.withDefaultNamespace("red_dye_from_rose_bush"));
-
-        // Supplementaries compat
-        withSupplementariesFlag(this, ModCompat.SUPPLEMENTARIES, "candle_holder", () -> {
-            var holders = ModCompat.supplementariesHolders(itemLookup, "candle_holder");
-            holders.forEach((dye, block) -> {
-                var candle = DDBlocks.CANDLES.getOrThrow(dye);
-                ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block.value())
-                        .pattern("C")
-                        .pattern("N")
-                        .define('C', candle)
-                        .define('N', Items.IRON_INGOT)
-                        .group("candle_holder")
-                        .unlockedBy("has_candle", has(candle))
-                        .save(output);
-            });
-
-            dyeing(output, RecipeCategory.DECORATIONS, holders, ModRegistry.CANDLE_HOLDERS.get(null).get());
-        });
-
-        withSupplementariesFlag(this, ModCompat.SUPPLEMENTARIES_SQUARED, "candle_holder", () -> {
-            var holders = ModCompat.supplementariesSquaredHolders(itemLookup, "gold_candle_holder");
-            holders.forEach((dye, block) -> {
-                var candle = DDBlocks.CANDLES.getOrThrow(dye);
-                ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block.value())
-                        .pattern("C")
-                        .pattern("N")
-                        .define('C', candle)
-                        .define('N', Items.GOLD_INGOT)
-                        .group("gold_candle_holder")
-                        .unlockedBy("has_candle", has(candle))
-                        .save(output);
-            });
-
-            dyeing(output, RecipeCategory.DECORATIONS, holders, SuppSquared.GOLDEN_CANDLE_HOLDERS.get(null).get());
-        });
-
-        ModCompat.supplementariesHolders(itemLookup, "flag").forEach((dye, block) -> {
-            var wool = DDBlocks.WOOL.getOrThrow(dye);
-            withSupplementariesFlag(ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block.value()), ModCompat.SUPPLEMENTARIES, "flag")
-                    .pattern("###")
-                    .pattern("###")
-                    .pattern("|  ")
-                    .define('#', wool)
-                    .define('|', Items.STICK)
-                    .group("flag")
-                    .unlockedBy("has_wool", has(wool))
-                    .save(output);
-        });
     }
 
     private void dyeConversion(RecipeOutput output, DyeColor dye, ItemLike from, int amount) {
@@ -259,19 +204,7 @@ public class DDRecipes extends RecipeProvider {
                 .save(output, id);
     }
 
-    private void dyeing(RecipeOutput output, RecipeCategory category, DyedHolders<?, ? extends ItemLike> dyed) {
-        dyeing(output, category, dyed, Ingredient.of(dyed.values().map(ItemStack::new)), builder -> builder
-                .unlockedBy("has_base", inventoryTrigger(ItemPredicate.Builder.item().of(dyed.values().toArray(ItemLike[]::new)).build()))
-        );
-    }
-
     private void dyeing(RecipeOutput output, RecipeCategory category, DyedHolders<?, ? extends ItemLike> dyed, TagKey<Item> from) {
-        dyeing(output, category, dyed, Ingredient.of(from), builder -> builder
-                .unlockedBy(getHasName(from), has(from))
-        );
-    }
-
-    private void dyeing(RecipeOutput output, RecipeCategory category, DyedHolders<?, ? extends ItemLike> dyed, ItemLike from) {
         dyeing(output, category, dyed, Ingredient.of(from), builder -> builder
                 .unlockedBy(getHasName(from), has(from))
         );

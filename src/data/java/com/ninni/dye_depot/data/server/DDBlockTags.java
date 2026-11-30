@@ -1,7 +1,6 @@
 package com.ninni.dye_depot.data.server;
 
 import com.ninni.dye_depot.DyeDepot;
-import com.ninni.dye_depot.data.ModCompat;
 import com.ninni.dye_depot.registry.DDBlocks;
 import com.ninni.dye_depot.registry.DyedHolders;
 import java.util.concurrent.CompletableFuture;
@@ -19,18 +18,12 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class DDBlockTags extends BlockTagsProvider {
 
-    private final CompletableFuture<HolderLookup.Provider> lookup;
-
     public DDBlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, ExistingFileHelper fileHelper) {
         super(output, lookup, DyeDepot.MOD_ID, fileHelper);
-        this.lookup = lookup;
     }
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        var lookup = this.lookup.join();
-        var blockLookup = lookup.lookupOrThrow(Registries.BLOCK);
-
         groupDyedTag("dyed");
 
         tagDyed(DDBlocks.SHULKER_BOXES, BlockTags.SHULKER_BOXES);
@@ -48,12 +41,6 @@ public class DDBlockTags extends BlockTagsProvider {
         tagDyed(DDBlocks.STAINED_GLASS, loaderTag("glass_blocks"), BlockTags.IMPERMEABLE);
         tagDyed(DDBlocks.STAINED_GLASS_PANES, loaderTag("glass_panes"), BlockTags.IMPERMEABLE);
         tagDyed(DDBlocks.DYE_BASKETS, BlockTags.MINEABLE_WITH_HOE, ModTags.SOAP_BLACKLIST_BLOCK);
-
-        tagDyed(ModCompat.supplementariesHolders(blockLookup, "candle_holder"), supplementariesTag("candle_holders"));
-        tagDyed(ModCompat.supplementariesSquaredHolders(blockLookup, "gold_candle_holder"), supplementariesTag("candle_holders"), BlockTags.GUARDED_BY_PIGLINS);
-        tagDyed(ModCompat.supplementariesHolders(blockLookup, "flag"), supplementariesTag("flags"));
-        tagDyed(ModCompat.supplementariesHolders(blockLookup, "present"), supplementariesTag("presents"));
-        tagDyed(ModCompat.supplementariesHolders(blockLookup, "trapped_present"), supplementariesTag("trapped_presents"));
     }
 
     private void tag(DyedHolders<?, Block> values, TagKey<Block> tag) {
@@ -83,10 +70,6 @@ public class DDBlockTags extends BlockTagsProvider {
 
     private TagKey<Block> loaderTag(String path) {
         return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", path));
-    }
-
-    private TagKey<Block> supplementariesTag(String path) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(ModCompat.SUPPLEMENTARIES, path));
     }
 
 }

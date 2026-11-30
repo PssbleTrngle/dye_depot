@@ -40,7 +40,7 @@ public class DyeDepotDatagen {
         generator.addProvider(server, new DDRecipes(output, lookup));
         generator.addProvider(server, new DDLootModifiersProvider(output, lookup));
 
-        generator.addProvider(client, new DDBlockModels(output, lookup, fileHelper));
+        generator.addProvider(client, new DDBlockModels(output, fileHelper));
         generator.addProvider(client, new DDItemModels(output, lookup, fileHelper));
         generator.addProvider(client, new DDLang(output, lookup));
 

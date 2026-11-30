@@ -51,26 +51,6 @@
     {
       "id": "dye_depot:navy_dye_basket",
       "required": false
-    },
-    {
-      "id": "supplementaries:candle_holder_navy",
-      "required": false
-    },
-    {
-      "id": "suppsquared:gold_candle_holder_navy",
-      "required": false
-    },
-    {
-      "id": "supplementaries:flag_navy",
-      "required": false
-    },
-    {
-      "id": "supplementaries:present_navy",
-      "required": false
-    },
-    {
-      "id": "supplementaries:trapped_present_navy",
-      "required": false
     }
   ]
 }

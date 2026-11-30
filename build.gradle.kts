@@ -7,9 +7,6 @@ neoforge {
 
     dataGen {
         splitSourceSet()
-
-        existing("supplementaries")
-        existing("suppsquared")
     }
 }
 
@@ -34,9 +31,8 @@ dependencies {
     modCompileOnly(libs.jei.api)
     modRuntimeOnly(libs.jei)
 
-    modImplementation(pack.modrinth.moonlight)
-    modImplementation(pack.modrinth.supplementaries)
-    modImplementation(pack.modrinth.supplementaries.squared)
+    "dataImplementation"(pack.modrinth.moonlight)
+    "dataImplementation"(pack.modrinth.supplementaries)
 
     "dataImplementation"(libs.multikulti.datagen)
 }
